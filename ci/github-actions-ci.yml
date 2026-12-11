@@ -1,0 +1,80 @@
+name: Java CI - Compile, Test and Run
+
+# OPTIONAL: to enable this workflow, copy this file to .github/workflows/ci.yml
+# in the repository root, then push. GitHub Actions will then compile the code,
+# run the test suite and execute the application on every push.
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    name: Build and test on JDK ${{ matrix.java }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        java: [ "17", "21" ]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ matrix.java }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: ${{ matrix.java }}
+
+      - name: Check Java version
+        run: java -version && javac -version
+
+      - name: Compile all source files
+        run: |
+          mkdir -p out out-test build data
+          javac -Xlint:all -d out src/*.java
+
+      - name: Compile the test suite
+        run: javac -Xlint:all -cp out -d out-test tests/*.java
+
+      - name: Run the test suite (CRUD, grades, exceptions, persistence)
+        run: java -cp "out:out-test" StudentManagementSystemTest | tee build/test-results.txt
+
+      - name: Run the application - first session (add, view, search, update, delete, grades)
+        run: |
+          java -cp out Main < samples/sample-session-1.txt | tee build/sample-output-first-run.txt
+          echo "--- data file written by the application ---"
+          cat data/students.txt
+
+      - name: Run the application again - records must survive a restart
+        run: java -cp out Main < samples/sample-session-2.txt | tee build/sample-output-second-run.txt
+
+      - name: Verify every required feature actually worked
+        run: |
+          set -e
+          FIRST=build/sample-output-first-run.txt
+          SECOND=build/sample-output-second-run.txt
+
+          grep -q "Student added successfully" "$FIRST"           # add
+          grep -q "Priya Sharma" "$FIRST"                         # view / search
+          grep -q "Student details updated successfully" "$FIRST"  # update
+          grep -q "Student record deleted successfully" "$FIRST"   # delete
+          grep -q "Class Average" "$FIRST"                         # marks and grades
+          grep -q "Top Student" "$FIRST"
+          grep -q "Loaded 2 student record(s)" "$SECOND"           # persistence
+          test -s data/students.txt                                # data file not empty
+
+          echo "All feature checks passed."
+
+      - name: Upload sample output and data file
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sample-output-jdk${{ matrix.java }}
+          path: |
+            build/*.txt
+            data/students.txt

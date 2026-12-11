@@ -1,0 +1,41 @@
+1
+STU001
+Arjun Kumar
+15-08-2005
+arjun.kumar@college.edu
+9876543210
+B.Tech CSE
+2
+88
+1
+STU002
+Priya Sharma
+22-03-2005
+priya.sharma@college.edu
+9123456780
+B.Tech CSE
+2
+92.5
+1
+STU003
+Rahul Verma
+09-11-2004
+rahul.verma@college.edu
+9988776655
+B.Tech CSE
+2
+55
+2
+3
+STU002
+4
+STU001
+Arjun Kumar R
+
+3
+75.5
+5
+STU002
+y
+6
+7

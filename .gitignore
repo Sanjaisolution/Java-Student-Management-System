@@ -1,0 +1,28 @@
+# Compiled Java files
+*.class
+out/
+out-test/
+build/
+bin/
+
+# Application data (created at runtime - keeps your local records private)
+data/students.txt
+*.log
+*.tmp
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+nbproject/
+.svn/
+.DS_Store
+Thumbs.db
+
+# Package files
+*.jar
+*.war
+*.ear
